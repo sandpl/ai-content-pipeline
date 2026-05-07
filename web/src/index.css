@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+  font-feature-settings: 'ss01', 'cv11';
+}
+
+html.dark body {
+  @apply bg-nightBg text-nightInk;
+}
+
+/* 滚动条收敛 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(26, 24, 20, 0.18);
+  border-radius: 8px;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(237, 232, 221, 0.18);
+}
+
+/* 点划分隔线 */
+.hr-dashed {
+  background-image: linear-gradient(to right, currentColor 50%, transparent 0%);
+  background-size: 6px 1px;
+  background-repeat: repeat-x;
+  background-position: left center;
+  height: 1px;
+  opacity: 0.18;
+}
+
+/* 卡片纸面质感 */
+.card {
+  @apply bg-white/70 dark:bg-nightPanel/80 border border-ink/5 dark:border-nightInk/10 rounded-xl shadow-card;
+  backdrop-filter: blur(6px);
+}
+.card:hover {
+  @apply shadow-cardHover;
+  transform: translateY(-1px);
+  transition: box-shadow 200ms ease, transform 200ms ease;
+}
+
+/* 主按钮 */
+.btn {
+  @apply inline-flex items-center gap-2 h-9 px-3.5 rounded-md text-sm font-medium
+         transition-colors disabled:opacity-50 disabled:cursor-not-allowed select-none;
+}
+.btn-primary {
+  @apply btn bg-brick text-paper hover:bg-brick/90 active:translate-y-[1px];
+}
+.btn-ghost {
+  @apply btn text-ink/80 hover:bg-ink/5 dark:text-nightInk/80 dark:hover:bg-nightInk/10;
+}
+.btn-outline {
+  @apply btn border border-ink/15 hover:bg-ink/5 dark:border-nightInk/15 dark:hover:bg-nightInk/10;
+}
+.btn-danger {
+  @apply btn text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20;
+}
+
+/* 输入框 */
+.input {
+  @apply h-9 px-3 rounded-md bg-white dark:bg-nightPanel
+         border border-ink/15 dark:border-nightInk/15
+         focus:outline-none focus:border-brick focus:ring-2 focus:ring-brick/20
+         text-sm;
+}
+
+/* 表格 */
+.table-x {
+  @apply w-full text-sm;
+}
+.table-x thead th {
+  @apply text-left font-medium text-ink/60 dark:text-nightInk/60
+         border-b border-ink/10 dark:border-nightInk/10 py-2 px-3;
+}
+.table-x tbody td {
+  @apply border-b border-ink/5 dark:border-nightInk/5 py-2.5 px-3 align-middle;
+}
+.table-x tbody tr:hover {
+  @apply bg-ink/[0.02] dark:bg-nightInk/[0.03];
+}
+
+/* Badge */
+.badge {
+  @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs;
+}
+.badge-ok {
+  @apply badge bg-moss/10 text-moss dark:bg-moss/20;
+}
+.badge-off {
+  @apply badge bg-ink/10 text-ink/60 dark:bg-nightInk/10 dark:text-nightInk/60;
+}
+.badge-accent {
+  @apply badge bg-brick/10 text-brick;
+}

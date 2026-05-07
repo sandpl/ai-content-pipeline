@@ -1,0 +1,135 @@
+# config.yaml - AI 自媒体内容管线配置（MVP Phase 1）
+
+account:
+  name: "AI前沿观察"
+  description: "面向 AI 从业者和技术爱好者，聚焦 AI 工具实操、行业趋势解读、技术科普"
+
+collector:
+  interval_minutes: 30
+  max_articles_per_source: 20
+  lookback_days: 7
+  opml_path: "./ai-feeds.opml"
+  request_timeout_seconds: 15
+  max_retries: 3
+
+storage:
+  db_path: "./data/pipeline.db"
+  log_dir: "./data/logs"
+  transcript_dir: "./data/transcripts"
+
+youtube:
+  enable: true
+  subtitle_languages: ["en", "en-US", "en-GB", "zh-Hans", "zh-CN", "zh"]
+  allow_auto_captions: true
+  yt_dlp_path: "/opt/homebrew/bin/yt-dlp"
+  download_timeout_seconds: 120
+  max_concurrent: 2
+  # 反爬：从本地浏览器读取 cookies（首选），可选值：chrome / safari / firefox / edge / brave
+  # 若未登录，YouTube 会返回 "Sign in to confirm you're not a bot" 错误
+  cookies_from_browser: chrome
+  # 或指定 Netscape 格式 cookies 文件（优先级高于 cookies_from_browser）
+  cookies_file: null
+  enable_fallback_api: false
+
+groq_whisper:
+  enable: true
+  api_key: "${GROQ_API_KEY}"
+  base_url: "https://api.groq.com/openai/v1"
+  model: "whisper-large-v3-turbo"
+  language: null
+  request_timeout_seconds: 600
+  ffmpeg_path: "/opt/homebrew/bin/ffmpeg"
+  max_upload_size_mb: 20
+  chunk_seconds: 3000
+  target_sample_rate: 16000
+  target_audio_bitrate_kbps: 32
+
+volcengine_asr:
+  enable: false
+  app_key: "${VOLCENGINE_ASR_APP_KEY}"
+  access_key: "${VOLCENGINE_ASR_ACCESS_KEY}"
+  secret_key: "${VOLCENGINE_ASR_SECRET_KEY}"
+  submit_endpoint: "https://openspeech.bytedance.com/api/v3/auc/bigmodel/submit"
+  query_endpoint: "https://openspeech.bytedance.com/api/v3/auc/bigmodel/query"
+  resource_id: "volc.seedasr.auc"
+  model_name: "bigmodel"
+  uid: "rss-pipeline"
+  language: null
+  request_timeout_seconds: 60
+  query_interval_seconds: 1.0
+  query_timeout_seconds: 300
+
+logging:
+  level: "INFO"
+  rotation: "10 MB"
+  retention: "14 days"
+
+llm:
+  # 提供商：deepseek / qwen / openai
+  provider: "deepseek"
+  model: "deepseek-chat"
+  api_key: "${DEEPSEEK_API_KEY}"
+  base_url: "https://api.deepseek.com"
+  temperature: 0.3
+  request_timeout_seconds: 1800
+  translate_prompt_template: |
+    你是一个专业翻译。请将以下文本翻译成{target_lang}，保持原文格式和语气，只返回翻译结果，不要加任何解释。
+    {text}
+  evaluate_prompt_template: |
+    你是一个资深内容策划专家。请评估以下文章是否适合做自媒体选题。
+
+    账号定位：{account_description}
+
+    文章标题：{title}
+    文章内容：{content}
+    文章摘要：{summary}
+
+    请以 JSON 格式返回评估结果：
+    {{
+      "relevance_score": 7.5,      # 1-10，与账号定位的相关程度
+      "novelty_score": 6.0,        # 1-10，独家性/差异化程度（常见话题给低分）
+      "action_score": 8.0,          # 1-10，是否适合做成视频/文章内容
+      "overall_score": 7.2,         # 1-10，综合推荐分
+      "recommendation": "可选",       # 强烈推荐 / 可选 / 不推荐
+      "summary_en": "...",          # 英文摘要（100-200词）
+      "summary_zh": "...",           # 中文摘要（100-200字）
+      "key_takeaways": [            # 3-5条核心要点
+        "要点1",
+        "要点2",
+        "要点3"
+      ]
+    }}
+
+    只返回 JSON，不要加任何解释。
+
+curation:
+  # 超过 threshold 时自动按 batch_size 分批做 Stage 1 聚合，最后再总聚合
+  batch_size: 50
+  batch_threshold: 80
+  request_timeout_seconds: 3600
+
+# Writer 配置 — 仅用于内容写作功能，不影响聚合分析等其他功能
+writer:
+  default_agent: "codex"
+  agents:
+    - id: "claude-code"
+      type: "cli"
+      bin: "claude"
+      stream_format: "claude-text"
+      label: "Claude Code"
+      description: "本地 Claude Code CLI，创意强"
+      timeout_seconds: 1800
+    - id: "codex"
+      type: "cli"
+      bin: "codex"
+      stream_format: "codex-text"
+      label: "Codex CLI"
+      description: "OpenAI Codex CLI，结构化输出强"
+      timeout_seconds: 1800
+    - id: "gemini"
+      type: "cli"
+      bin: "gemini"
+      stream_format: "plain"
+      label: "Gemini CLI"
+      description: "Google Gemini CLI，推理能力强"
+      timeout_seconds: 1800
